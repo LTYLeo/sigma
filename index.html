@@ -1933,17 +1933,19 @@
     // ============================================================
     // 删除对话历史
     // ============================================================
-    async function deleteConversation(timestamp) {
+    async function deleteConversation(threadId) {
         await API_READY;
         if (!authToken) return false;
         try {
+            // The whole conversation, by its thread id. This used to send a
+            // single timestamp, so deleting a conversation removed one exchange.
             const res = await apiFetch(`${API_BASE}/delete_conversation`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${authToken}`
                 },
-                body: JSON.stringify({ timestamp })
+                body: JSON.stringify({ thread_id: threadId })
             });
             return res.ok;
         } catch(e) {
@@ -2047,7 +2049,7 @@
                     deleteBtn.addEventListener('click', async (e) => {
                         e.stopPropagation();
                         if (confirm(((i18nMap[currentLang]||{}).deleteConfirm||'Delete this conversation?'))) {
-                            const ok = await deleteConversation(thread.last);
+                            const ok = await deleteConversation(thread.id);
                             if (ok) {
                                 await loadHistory();
                             } else {
