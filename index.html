@@ -877,6 +877,24 @@
         @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
         @keyframes pulse { 0%,100%{ opacity:0.4; } 50%{ opacity:1; } }
 
+
+        /* 服务暂停公告 */
+        #announcement-modal { z-index: 3000; display: flex; }
+        #announcement-modal .modal-content {
+            width: 480px; max-width: 92%; text-align: left;
+        }
+        #announcement-modal h3 {
+            font-size: 20px; margin-bottom: 14px;
+        }
+        #announcement-body {
+            color: #b8bfcc; font-size: 15px; line-height: 1.75;
+        }
+        #announcement-modal .form-submit { margin-top: 22px; }
+        .announcement-muted {
+            color: #7d8697 !important; font-size: 13px !important;
+            margin-top: 10px; line-height: 1.6;
+        }
+
         /* 模态框 */
         .modal {
             position: fixed;
@@ -1122,6 +1140,16 @@
     </div>
 </div>
 
+<!-- 服务暂停公告：每次访问都弹 -->
+<div id="announcement-modal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="announcement-title">
+  <div class="modal-content">
+    <h3 id="announcement-title">公告 / Service announcement</h3>
+    <p id="announcement-body">受限于算力，自 2026 年 12 月 16 日起，Sigma 平台服务暂停，暂停账户登录与注册等服务，恢复时间未知。感谢您一直以来对 TAI Research 的支持！</p>
+    <p id="announcement-body-en" class="announcement-muted">Due to limited compute, the Sigma platform is suspended from December 16, 2026. Account login and registration are paused; a restoration date is unknown. Thank you for your continued support of TAI Research.</p>
+    <button class="form-submit" id="announcement-ok">知道了</button>
+  </div>
+</div>
+
 <!-- 登录/注册模态框 -->
 
 <div id="login-modal" class="modal"><div class="modal-content"><h3 id="modal-title-login">Log in</h3><p id="login-notice" class="redeem-msg error" style="display:none; text-align:center;"></p><input type="email" id="login-username" placeholder="Email" class="form-input" autocomplete="email"><input type="password" id="login-password" placeholder="Password" class="form-input"><button id="do-login" class="form-submit">Continue</button><div style="text-align:center; margin-top:12px;"><a id="switch-to-register" class="form-link">Create account</a></div></div></div>
@@ -1212,6 +1240,9 @@
             noHistory: "No conversation history yet", 
             logout: "Log out", 
             loginBtn: "Log in / Sign up",
+            announceTitle: "Service announcement",
+            announceBody: "Due to limited compute, the Sigma platform is suspended from December 16, 2026. Account login and registration are paused; a restoration date is unknown. Thank you for your continued support of TAI Research.",
+            announceOk: "OK",
             redeemBtn: "Redeem code",
             accountUnavailable: "Account unavailable",
             sessionExpired: "Your session expired. Please log in again.",
@@ -1312,6 +1343,9 @@
             noHistory: "暂无历史记录", 
             logout: "退出登录", 
             loginBtn: "登录 / 注册",
+            announceTitle: "公告",
+            announceBody: "受限于算力，自2026年12月16日起，Sigma平台服务暂停，暂停账户登录与注册等服务，恢复时间未知。感谢您一直以来对TAI Research的支持！",
+            announceOk: "知道了",
             redeemBtn: "兑换码",
             accountUnavailable: "账户信息不可用",
             sessionExpired: "登录已过期，请重新登录。",
@@ -1500,6 +1534,8 @@
     // 辅助函数
     function setLangUI() {
         const t = i18nMap[currentLang];
+        const annOk = document.getElementById('announcement-ok');
+        if (annOk) annOk.innerText = (currentLang === 'zh') ? '知道了' : 'OK';
         document.querySelectorAll('[data-key]').forEach(el => {
             const key = el.getAttribute('data-key');
             if (t[key]) el.innerText = t[key];
@@ -3053,6 +3089,13 @@
     // ============================================================
     // 启动
     // ============================================================
+    (function () {
+        const ok = document.getElementById('announcement-ok');
+        const modal = document.getElementById('announcement-modal');
+        if (ok && modal) ok.addEventListener('click', function () {
+            modal.style.display = 'none';
+        });
+    })();
     setLangUI();
     checkLoginStatus();
     updateModelDescription();
