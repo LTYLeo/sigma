@@ -1229,6 +1229,8 @@
     let currentUser = null;
     let isSending = false;
     let currentLang = 'en';
+    // Sigma 暂停期间：登录、注册入口一律弹公告，不发请求。
+    const SERVICE_PAUSED = true;
     let isSidebarCollapsed = false;
     let selectedImageBase64 = null;
     let selectedImageName = '';
@@ -2550,8 +2552,18 @@
     const loginModal = document.getElementById('login-modal');
     const registerModal = document.getElementById('register-modal');
     
-    function showLogin() { loginModal.style.display = 'flex'; registerModal.style.display = 'none'; }
-    function showRegister() { registerModal.style.display = 'flex'; loginModal.style.display = 'none'; }
+    function showPausedNotice() {
+        const modal = document.getElementById('announcement-modal');
+        if (modal) modal.style.display = 'flex';
+    }
+    function showLogin() {
+        if (SERVICE_PAUSED) { showPausedNotice(); return; }
+        loginModal.style.display = 'flex'; registerModal.style.display = 'none';
+    }
+    function showRegister() {
+        if (SERVICE_PAUSED) { showPausedNotice(); return; }
+        registerModal.style.display = 'flex'; loginModal.style.display = 'none';
+    }
     function closeModals() {
         loginModal.style.display = 'none';
         registerModal.style.display = 'none';
@@ -2567,6 +2579,7 @@
 
     // Email identifies the account: usernames collide, emails do not.
     async function doLogin() {
+        if (SERVICE_PAUSED) { showPausedNotice(); return; }
         await API_READY;
         const email = document.getElementById('login-username').value.trim();
         const password = document.getElementById('login-password').value;
@@ -2604,6 +2617,7 @@
     }
 
     async function doRegister() {
+        if (SERVICE_PAUSED) { showPausedNotice(); return; }
         await API_READY;
         const name = document.getElementById('reg-username').value.trim();
         const email = document.getElementById('reg-email').value.trim();
