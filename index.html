@@ -3062,6 +3062,15 @@
     sidebarLoginBtn.addEventListener('click', showLogin);
 
     async function checkLoginStatus() {
+        if (SERVICE_PAUSED) {
+            // 服务已暂停：已有的登录态一并清掉，不给它续命的机会
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userData');
+            authToken = null;
+            currentUser = null;
+            updateUIAfterLogout();
+            return;
+        }
         await API_READY;
         const token = localStorage.getItem('authToken');
         const user = localStorage.getItem('userData');
