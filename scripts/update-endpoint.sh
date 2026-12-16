@@ -39,7 +39,7 @@ if git diff --cached --quiet; then
   echo "Already up to date."
   exit 0
 fi
-git -c user.name="TAI Research" -c user.email="TAI-Research@outlook.com" \
+git -c user.name="TAI Research" -c user.email="contact@tairesearch.net" \
   commit -q -m "Point the front-end at ${URL}"
 git push origin main
 echo "Pushed. GitHub Pages takes about a minute to serve it."
